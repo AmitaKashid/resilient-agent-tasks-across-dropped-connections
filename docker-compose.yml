@@ -1,0 +1,59 @@
+services:
+  worker:
+    build: .
+    command: python -m uvicorn resilient_agents.worker.app:app --host 0.0.0.0 --port 8001
+    ports:
+      - "8001:8001"
+    volumes:
+      - resilient-runtime:/app/runtime
+    environment:
+      PUSH_JWT_SECRET: ${PUSH_JWT_SECRET:-dev-only-change-me-32-byte-secret}
+      PUSH_JWT_ISSUER: resilient-worker
+      PUSH_JWT_AUDIENCE: resilient-client-webhook
+      WORKER_URL: http://worker:8001
+      WEBHOOK_URL: http://webhook:8003/webhooks/a2a
+      TASK_STEP_DELAY_SECONDS: ${TASK_STEP_DELAY_SECONDS:-0.4}
+      TASK_STORE_PATH: /app/runtime/resilient_tasks.sqlite3
+      NOTIFICATION_RETRY_BASE_SECONDS: 2
+      NOTIFICATION_MAX_ATTEMPTS: 5
+      TOOL_GATEWAY_MODE: local
+      MCP_SERVER_URL: http://mcp-tools:8002/mcp
+      CORS_ALLOW_ORIGINS: "*"
+
+  webhook:
+    build: .
+    command: python -m uvicorn resilient_agents.webhook.app:app --host 0.0.0.0 --port 8003
+    ports:
+      - "8003:8003"
+    volumes:
+      - resilient-runtime:/app/runtime
+    environment:
+      PUSH_JWT_SECRET: ${PUSH_JWT_SECRET:-dev-only-change-me-32-byte-secret}
+      PUSH_JWT_ISSUER: resilient-worker
+      PUSH_JWT_AUDIENCE: resilient-client-webhook
+      WEBHOOK_REPLAY_STORE_PATH: /app/runtime/webhook_replay.sqlite3
+      CORS_ALLOW_ORIGINS: "*"
+
+  coordinator:
+    build: .
+    command: python -m uvicorn resilient_agents.coordinator.app:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    environment:
+      WORKER_URL: http://worker:8001
+      WEBHOOK_URL: http://webhook:8003/webhooks/a2a
+    depends_on:
+      - worker
+      - webhook
+
+  frontend:
+    build: .
+    command: python -m uvicorn resilient_agents.frontend.app:app --host 0.0.0.0 --port 8080
+    ports:
+      - "8080:8080"
+    depends_on:
+      - worker
+      - webhook
+
+volumes:
+  resilient-runtime:

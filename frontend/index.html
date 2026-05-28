@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Resilient Agent Tasks Dashboard</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <p class="eyebrow">A2A-style recovery demo</p>
+      <h1>Long-running agent tasks that survive dropped connections.</h1>
+      <p class="lede">Start a worker task, intentionally stop listening, then resubscribe from the last sequence id to replay missed events.</p>
+    </section>
+
+    <section class="grid">
+      <div class="card controls">
+        <h2>Control plane</h2>
+        <label>Worker URL <input id="workerUrl" value="http://localhost:8001" /></label>
+        <label>Webhook URL <input id="webhookUrl" value="http://localhost:8003/webhooks/a2a" /></label>
+        <label>Goal <textarea id="goal">Build a resilient agent task across dropped client connections</textarea></label>
+        <div class="button-row">
+          <button id="startBtn">Start stream</button>
+          <button id="disconnectBtn" class="secondary">Simulate disconnect</button>
+          <button id="resubscribeBtn" class="secondary">Resubscribe</button>
+        </div>
+        <div class="facts">
+          <div><span>Task</span><strong id="taskId">—</strong></div>
+          <div><span>Last seq</span><strong id="lastSeq">0</strong></div>
+          <div><span>Status</span><strong id="status">idle</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Recovered event stream</h2>
+        <pre id="events" class="event-log"></pre>
+      </div>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
