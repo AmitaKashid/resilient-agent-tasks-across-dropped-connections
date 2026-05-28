@@ -181,20 +181,3 @@ This architecture earns its complexity when the task is longer-lived than the co
 - enterprise copilots where progress must be auditable and recoverable.
 
 It is intentionally unnecessary for short synchronous prompts where a normal HTTP response is enough.
-
-## Production hardening roadmap
-
-The repository already includes durable SQLite persistence, replayable events, webhook retry, and remote MCP mode. For production, the next steps would be:
-
-- replace SQLite with Postgres for multi-worker deployments;
-- use row-level task authorization and tenant isolation;
-- add distributed locks or a queue for exactly-once executor ownership;
-- run the notification outbox as a separate worker process;
-- export OpenTelemetry traces to a collector;
-- add idempotency keys to task creation;
-- add authentication to admin endpoints;
-- add rate limits for webhook registration and replay reads.
-
-## License
-
-MIT
